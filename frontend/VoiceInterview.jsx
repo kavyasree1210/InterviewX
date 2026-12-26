@@ -95,6 +95,19 @@ const roles = [
   'Cloud/DevOps Associate'
 ]
 
+const roleIcons = {
+  'Frontend Developer': '💻',
+  'Backend Developer': '⚙️',
+  'Full Stack Developer': '🌐',
+  'Data Analyst': '📊',
+  'Data Scientist': '🤖',
+  'Java Developer': '☕',
+  'Python Developer': '🐍',
+  'Software Tester': '🧪',
+  'UI/UX Designer': '🎨',
+  'Cloud/DevOps Associate': '☁️'
+}
+
 const levels = ['Basic', 'Medium', 'High']
 
 export default function VoiceInterview({ onBack, onComplete }) {
@@ -209,7 +222,8 @@ export default function VoiceInterview({ onBack, onComplete }) {
 
     try {
       const response = await fetch(
-       "https://interviewx-backend-fdck.onrender.com/api/evaluate",{
+        'https://interviewx-backend-fdck.onrender.com/api/evaluate',
+        {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -308,7 +322,9 @@ export default function VoiceInterview({ onBack, onComplete }) {
   if (!selectedRole) {
     return (
       <div style={{ padding: '30px', maxWidth: '900px', margin: 'auto' }}>
-        <button style={buttonStyle} onClick={onBack}>← Back</button>
+        <button style={buttonStyle} onClick={onBack}>
+          ← Back
+        </button>
 
         <h1>🎤 Voice Interview Assistant</h1>
         <p>Select your preferred interview role.</p>
@@ -327,9 +343,17 @@ export default function VoiceInterview({ onBack, onComplete }) {
                 cursor: 'pointer',
                 fontWeight: '600',
                 border: '1px solid #dbeafe',
-                color: '#1e40af'
+                color: '#1e40af',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                textAlign: 'left',
+                fontSize: '15px'
               }}
             >
+              <span style={{ fontSize: '25px' }}>
+                {roleIcons[role]}
+              </span>
               {role}
             </button>
           ))}
