@@ -380,7 +380,7 @@ export default function VoiceInterview({ onBack, onComplete }) {
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+        gridTemplateColumns: 'repeat(4, 1fr)',
           gap: '18px',
           marginTop: '25px'
         }}>
