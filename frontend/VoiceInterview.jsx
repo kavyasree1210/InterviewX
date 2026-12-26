@@ -183,6 +183,7 @@ export default function VoiceInterview({ onBack, onComplete }) {
 
     speechRecognition.onerror = (event) => {
       setIsListening(false)
+
       if (event.error !== 'no-speech' && event.error !== 'aborted') {
         setError('Microphone error: ' + event.error)
       }
@@ -492,10 +493,7 @@ export default function VoiceInterview({ onBack, onComplete }) {
         }}>
           <h2>{question}</h2>
 
-          <button
-            style={buttonStyle}
-            onClick={speakQuestion}
-          >
+          <button style={buttonStyle} onClick={speakQuestion}>
             🔊 Read Question Aloud
           </button>
 
