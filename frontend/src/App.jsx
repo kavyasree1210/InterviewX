@@ -218,22 +218,22 @@ const questionBank = {
       { q: 'What is cloud computing?', a: 'Cloud computing provides computing services such as storage and servers over the internet.' },
       { q: 'What is DevOps?', a: 'DevOps combines development and operations practices to improve software delivery.' },
       { q: 'What is a server?', a: 'A server is a computer or program that provides services to other computers.' },
-      { q: 'What is Git?', a: 'Git is a version control system used to track changes in source code.' },
-      { q: 'What is deployment?', a: 'Deployment is the process of making an application available for use.' }
+      { q: 'What is virtualization?', a: 'Virtualization creates virtual versions of computing resources such as servers and storage.' },
+      { q: 'What is version control?', a: 'Version control tracks changes in files and helps developers collaborate.' }
     ],
     Medium: [
-      { q: 'What is CI/CD?', a: 'CI/CD stands for Continuous Integration and Continuous Delivery or Deployment.' },
-      { q: 'What is Docker?', a: 'Docker is a platform used to build and run applications inside containers.' },
-      { q: 'What is virtualization?', a: 'Virtualization creates virtual versions of computing resources such as servers and storage.' },
-      { q: 'What is cloud storage?', a: 'Cloud storage stores data on remote infrastructure accessed through the internet.' },
-      { q: 'What is version control?', a: 'Version control tracks changes to files and allows developers to manage code history.' }
+      { q: 'What is CI/CD?', a: 'CI/CD automates the integration, testing and delivery of software changes.' },
+      { q: 'What is Docker?', a: 'Docker is a platform used to package applications and dependencies into containers.' },
+      { q: 'What is cloud storage?', a: 'Cloud storage stores data on remote servers that can be accessed over the internet.' },
+      { q: 'What is load balancing?', a: 'Load balancing distributes incoming traffic across multiple servers.' },
+      { q: 'What is monitoring in DevOps?', a: 'Monitoring tracks system health, performance and availability.' }
     ],
     High: [
       { q: 'Explain container orchestration.', a: 'Container orchestration automates deployment, scaling and management of containers.' },
-      { q: 'What is infrastructure as code?', a: 'Infrastructure as code manages infrastructure using configuration files and code.' },
-      { q: 'What is load balancing?', a: 'Load balancing distributes incoming traffic across multiple servers.' },
-      { q: 'Explain blue-green deployment.', a: 'Blue-green deployment uses two environments to reduce downtime and deployment risk.' },
-      { q: 'How do you monitor cloud applications?', a: 'Use logs, metrics, alerts and monitoring tools to identify performance and availability issues.' }
+      { q: 'What is infrastructure as code?', a: 'Infrastructure as code manages infrastructure using machine-readable configuration files.' },
+      { q: 'How do you secure a cloud environment?', a: 'Use identity controls, encryption, network security, monitoring and regular updates.' },
+      { q: 'What is auto-scaling?', a: 'Auto-scaling automatically adjusts computing resources based on workload demand.' },
+      { q: 'Explain blue-green deployment.', a: 'Blue-green deployment uses two environments to release updates with reduced downtime.' }
     ]
   }
 }
@@ -243,19 +243,17 @@ const roles = Object.keys(questionBank)
 function App() {
   const [currentUser, setCurrentUser] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('interviewXCurrentUser')) || null
+      return JSON.parse(localStorage.getItem('interviewXCurrentUser'))
     } catch {
       return null
     }
   })
 
+  const [activePage, setActivePage] = useState('Dashboard')
   const [showTextInterview, setShowTextInterview] = useState(false)
   const [showVoiceInterview, setShowVoiceInterview] = useState(false)
-  const [activePage, setActivePage] = useState('Dashboard')
-
-  const [interviewScores, setInterviewScores] = useState(() =>
-    currentUser ? getUserScores(currentUser.email) : []
-  )
+  const [interviewScores, setInterviewScores] = useState([])
+  const [editedName, setEditedName] = useState('')
 
   const [practiceRole, setPracticeRole] = useState('Frontend Developer')
   const [practiceLevel, setPracticeLevel] = useState('Basic')
@@ -263,7 +261,22 @@ function App() {
   const [practiceAnswer, setPracticeAnswer] = useState('')
   const [showAnswer, setShowAnswer] = useState(false)
 
-  const [editedName, setEditedName] = useState(currentUser?.name || '')
+  // New Question Practice AI evaluation states
+  const [practiceEvaluation, setPracticeEvaluation] = useState(null)
+  const [isEvaluatingPractice, setIsEvaluatingPractice] = useState(false)
+  const [practiceSubmitted, setPracticeSubmitted] = useState(false)
+  const [practiceError, setPracticeError] = useState('')
+
+  useEffect(() => {
+    if (currentUser) {
+      const savedScores = getUserScores(currentUser.email)
+      setInterviewScores(savedScores)
+      localStorage.setItem(
+        `interviewScores_${currentUser.email}`,
+        JSON.stringify(savedScores)
+      )
+    }
+  }, [currentUser])
 
   useEffect(() => {
     if (currentUser) {
@@ -356,18 +369,80 @@ function App() {
   const currentQuestions = questionBank[practiceRole][practiceLevel]
   const currentQuestion = currentQuestions[practiceIndex]
 
+  const resetPracticeState = () => {
+    setPracticeAnswer('')
+    setShowAnswer(false)
+    setPracticeEvaluation(null)
+    setPracticeSubmitted(false)
+    setPracticeError('')
+    setIsEvaluatingPractice(false)
+  }
+
+  const handlePracticeSubmit = async () => {
+    if (!practiceAnswer.trim()) {
+      setPracticeError('Please write your answer before submitting.')
+      return
+    }
+
+    setIsEvaluatingPractice(true)
+    setPracticeError('')
+    setPracticeEvaluation(null)
+    setPracticeSubmitted(false)
+    setShowAnswer(false)
+
+    try {
+      const response = await fetch(
+        'https://interviewx-backend-fdck.onrender.com/api/evaluate-practice',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            role: practiceRole,
+            difficulty: practiceLevel,
+            question: currentQuestion.q,
+            answer: practiceAnswer.trim()
+          })
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Unable to evaluate your answer. Please try again.')
+      }
+
+      setPracticeEvaluation(data.evaluation)
+      setPracticeSubmitted(true)
+    } catch (error) {
+      console.error('Question Practice evaluation error:', error)
+      setPracticeError(error.message || 'Unable to evaluate your answer. Please try again.')
+    } finally {
+      setIsEvaluatingPractice(false)
+    }
+  }
+
   const changePracticeLevel = (level) => {
     setPracticeLevel(level)
     setPracticeIndex(0)
-    setPracticeAnswer('')
-    setShowAnswer(false)
+    resetPracticeState()
   }
 
   const changePracticeRole = (role) => {
     setPracticeRole(role)
     setPracticeIndex(0)
-    setPracticeAnswer('')
-    setShowAnswer(false)
+    resetPracticeState()
+  }
+
+  const goToPreviousQuestion = () => {
+    setPracticeIndex((previousIndex) => Math.max(previousIndex - 1, 0))
+    resetPracticeState()
+  }
+
+  const goToNextQuestion = () => {
+    setPracticeIndex((previousIndex) => (previousIndex + 1) % currentQuestions.length)
+    resetPracticeState()
   }
 
   if (!currentUser) {
@@ -726,46 +801,118 @@ function App() {
 
                 <textarea
                   value={practiceAnswer}
-                  onChange={(e) => setPracticeAnswer(e.target.value)}
+                  onChange={(e) => {
+                    setPracticeAnswer(e.target.value)
+                    setPracticeError('')
+                  }}
                   placeholder="Write your answer here..."
                   rows="5"
+                  disabled={practiceSubmitted || isEvaluatingPractice}
                   style={{ ...inputStyle, resize: 'vertical' }}
                 />
 
                 <button
-                  onClick={() => setShowAnswer(!showAnswer)}
-                  style={choiceStyle}
+                  onClick={handlePracticeSubmit}
+                  disabled={isEvaluatingPractice || practiceSubmitted}
+                  style={{
+                    ...choiceStyle,
+                    background: practiceSubmitted ? '#999' : '#6c4ce4',
+                    color: 'white',
+                    opacity: isEvaluatingPractice ? 0.7 : 1,
+                    cursor: isEvaluatingPractice || practiceSubmitted ? 'not-allowed' : 'pointer'
+                  }}
                 >
-                  {showAnswer ? 'Hide Sample Answer' : 'View Sample Answer'}
+                  {isEvaluatingPractice ? 'Evaluating Answer...' : practiceSubmitted ? 'Answer Submitted ✓' : 'Submit Answer'}
                 </button>
 
-                {showAnswer && (
-                  <div style={answerStyle}>
-                    <h4>Suggested Answer</h4>
-                    <p>{currentQuestion.a}</p>
+                {practiceError && (
+                  <p style={{ color: '#dc3545', marginTop: '12px', fontWeight: '600' }}>
+                    {practiceError}
+                  </p>
+                )}
+
+                {practiceEvaluation && (
+                  <div
+                    style={{
+                      marginTop: '20px',
+                      padding: '18px',
+                      borderRadius: '10px',
+                      border: `1px solid ${
+                        practiceEvaluation.status === 'Correct' ? '#b7e4c7' : '#f2c6c2'
+                      }`,
+                      background: practiceEvaluation.status === 'Correct' ? '#effaf2' : '#fff5f4',
+                      lineHeight: '1.7'
+                    }}
+                  >
+                    <h3
+                      style={{
+                        marginTop: 0,
+                        color: practiceEvaluation.status === 'Correct' ? '#18713b' : '#b42318'
+                      }}
+                    >
+                      {practiceEvaluation.status === 'Correct' ? '✓ Correct Answer' : '✗ Incorrect Answer'}
+                    </h3>
+
+                    <p>{practiceEvaluation.explanation}</p>
+
+                    {Array.isArray(practiceEvaluation.missingPoints) &&
+                      practiceEvaluation.missingPoints.length > 0 && (
+                        <div>
+                          <h4>Points to improve:</h4>
+                          <ul>
+                            {practiceEvaluation.missingPoints.map((point, index) => (
+                              <li key={index}>{point}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                  </div>
+                )}
+
+                {practiceSubmitted && practiceEvaluation && (
+                  <div style={{ marginTop: '18px' }}>
+                    <button
+                      onClick={() => setShowAnswer(!showAnswer)}
+                      style={{
+                        ...choiceStyle,
+                        background: '#f1eff9',
+                        color: '#49358f'
+                      }}
+                    >
+                      {showAnswer ? 'Hide Sample Answer' : 'View Sample Answer'}
+                    </button>
+
+                    {showAnswer && (
+                      <div style={answerStyle}>
+                        <h4>Sample Answer</h4>
+                        <p>{practiceEvaluation.sampleAnswer || currentQuestion.a}</p>
+                      </div>
+                    )}
                   </div>
                 )}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', marginTop: '22px' }}>
                   <button
-                    disabled={practiceIndex === 0}
-                    onClick={() => {
-                      setPracticeIndex(practiceIndex - 1)
-                      setPracticeAnswer('')
-                      setShowAnswer(false)
+                    disabled={practiceIndex === 0 || isEvaluatingPractice}
+                    onClick={goToPreviousQuestion}
+                    style={{
+                      ...choiceStyle,
+                      opacity: practiceIndex === 0 ? 0.5 : 1,
+                      cursor: practiceIndex === 0 ? 'not-allowed' : 'pointer'
                     }}
-                    style={choiceStyle}
                   >
                     ← Previous
                   </button>
 
                   <button
-                    onClick={() => {
-                      setPracticeIndex((practiceIndex + 1) % currentQuestions.length)
-                      setPracticeAnswer('')
-                      setShowAnswer(false)
+                    disabled={isEvaluatingPractice}
+                    onClick={goToNextQuestion}
+                    style={{
+                      ...choiceStyle,
+                      background: '#6c4ce4',
+                      color: 'white',
+                      opacity: isEvaluatingPractice ? 0.6 : 1
                     }}
-                    style={{ ...choiceStyle, background: '#6c4ce4', color: 'white' }}
                   >
                     {practiceIndex === currentQuestions.length - 1 ? 'Start Again ↻' : 'Next Question →'}
                   </button>
