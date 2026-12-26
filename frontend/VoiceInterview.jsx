@@ -108,6 +108,19 @@ const roleIcons = {
   'Cloud/DevOps Associate': '☁️'
 }
 
+const roleDescriptions = {
+  'Frontend Developer': 'HTML, CSS, JavaScript, React',
+  'Backend Developer': 'Node.js, APIs, Databases',
+  'Full Stack Developer': 'Frontend, Backend, SQL',
+  'Data Analyst': 'SQL, Python, Excel, Power BI',
+  'Data Scientist': 'Python, Statistics, Machine Learning',
+  'Java Developer': 'Java, OOP, Collections, SQL',
+  'Python Developer': 'Python, OOP, Flask, APIs',
+  'Software Tester': 'Testing, Selenium, Automation',
+  'UI/UX Designer': 'Figma, Wireframes, User Research',
+  'Cloud/DevOps Associate': 'AWS, Linux, Git, CI/CD'
+}
+
 const levels = ['Basic', 'Medium', 'High']
 
 export default function VoiceInterview({ onBack, onComplete }) {
@@ -319,42 +332,68 @@ export default function VoiceInterview({ onBack, onComplete }) {
     fontWeight: '600'
   }
 
+  // ROLE SELECTION SCREEN
   if (!selectedRole) {
     return (
-      <div style={{ padding: '30px', maxWidth: '900px', margin: 'auto' }}>
+      <div style={{
+        padding: '30px',
+        maxWidth: '1000px',
+        margin: 'auto'
+      }}>
         <button style={buttonStyle} onClick={onBack}>
           ← Back
         </button>
 
-        <h1>🎤 Voice Interview Assistant</h1>
-        <p>Select your preferred interview role.</p>
+        <h1>Choose Your Career Role</h1>
+
+        <p>
+          Select the job role you are preparing for. We will customize
+          your interview questions according to your selected role.
+        </p>
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit,minmax(210px,1fr))',
-          gap: '15px'
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gap: '18px',
+          marginTop: '25px'
         }}>
           {roles.map((role) => (
             <button
               key={role}
               onClick={() => setSelectedRole(role)}
               style={{
-                ...cardStyle,
-                cursor: 'pointer',
-                fontWeight: '600',
+                background: '#ffffff',
                 border: '1px solid #dbeafe',
+                borderRadius: '14px',
+                padding: '20px',
+                boxShadow: '0 3px 15px rgba(0,0,0,0.07)',
+                cursor: 'pointer',
+                textAlign: 'left',
                 color: '#1e40af',
                 display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                textAlign: 'left',
-                fontSize: '15px'
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: '9px',
+                minHeight: '115px'
               }}
             >
-              <span style={{ fontSize: '25px' }}>
-                {roleIcons[role]}
+              <span style={{
+                fontSize: '18px',
+                fontWeight: '600'
+              }}>
+                <span style={{ fontSize: '25px' }}>
+                  {roleIcons[role]}
+                </span>{' '}
+                {role}
               </span>
-              {role}
+
+              <span style={{
+                fontSize: '13px',
+                color: '#64748b',
+                fontWeight: '400'
+              }}>
+                {roleDescriptions[role]}
+              </span>
             </button>
           ))}
         </div>
@@ -362,6 +401,7 @@ export default function VoiceInterview({ onBack, onComplete }) {
     )
   }
 
+  // DIFFICULTY SELECTION SCREEN
   if (!selectedLevel) {
     return (
       <div style={{ padding: '30px', maxWidth: '700px', margin: 'auto' }}>
@@ -394,6 +434,7 @@ export default function VoiceInterview({ onBack, onComplete }) {
     )
   }
 
+  // AI EVALUATION LOADING SCREEN
   if (isEvaluating) {
     return (
       <div style={{ padding: '50px', textAlign: 'center' }}>
@@ -404,6 +445,7 @@ export default function VoiceInterview({ onBack, onComplete }) {
     )
   }
 
+  // INTERVIEW REPORT SCREEN
   if (report) {
     return (
       <div style={{ padding: '30px', maxWidth: '850px', margin: 'auto' }}>
@@ -483,6 +525,7 @@ export default function VoiceInterview({ onBack, onComplete }) {
     )
   }
 
+  // VOICE INTERVIEW SCREEN
   return (
     <div style={{
       maxWidth: '850px',
