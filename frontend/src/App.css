@@ -1277,3 +1277,91 @@
     gap: 8px;
   }
 }
+
+/* ==========================================
+   INTERVIEWX - GLOBAL TEXT VISIBILITY FIX
+========================================== */
+
+/* Default text and page background */
+html,
+body,
+#root {
+  background-color: #f7f7fc;
+  color: #24213b;
+}
+
+/* General text visibility */
+.app-container {
+  color: #24213b;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+  color: #302a49;
+}
+
+/* Paragraphs and general text */
+p, label, small, span {
+  color: inherit;
+}
+
+/* Dashboard cards */
+.stat-card,
+.dashboard-panel,
+.auth-card,
+.user-profile {
+  background-color: #ffffff;
+}
+
+.stat-card h1,
+.section-heading h2,
+.panel-heading h2,
+.practice-details h3 {
+  color: #302a49;
+}
+
+/* Sidebar visibility */
+.sidebar nav p {
+  color: #625d75;
+}
+
+.sidebar nav p.active {
+  color: #6945d0;
+}
+
+/* Form fields */
+input,
+textarea,
+select {
+  background-color: #ffffff;
+  color: #302745;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #777187;
+  opacity: 1;
+}
+
+/* Buttons */
+button {
+  cursor: pointer;
+}
+
+/* Ensure welcome and login visual sections retain white text */
+.welcome-banner,
+.welcome-banner h1,
+.welcome-banner p,
+.auth-visual,
+.auth-visual h1,
+.auth-visual h2,
+.auth-visual p {
+  color: #ffffff;
+}
+
+/* Responsive text visibility */
+@media (prefers-contrast: more) {
+  p, span, label, small {
+    color: #403a52;
+  }
+}
