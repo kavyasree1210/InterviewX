@@ -364,65 +364,138 @@ export default function VoiceInterview({ onBack, onComplete }) {
     return (
       <div style={{
         padding: '30px',
-        maxWidth: '1000px',
-        margin: 'auto'
+        width: '100%',
+        maxWidth: '1200px',
+        margin: 'auto',
+        boxSizing: 'border-box'
       }}>
         <button style={buttonStyle} onClick={onBack}>
           ← Back
         </button>
 
-        <h1>Choose Your Career Role</h1>
+        <h1 style={{
+          color: '#172554',
+          fontSize: '30px',
+          marginTop: '25px',
+          marginBottom: '12px'
+        }}>
+          Choose Your Career Role
+        </h1>
 
-        <p>
+        <p style={{
+          color: '#64748b',
+          fontSize: '15px',
+          lineHeight: '1.6',
+          marginBottom: '25px'
+        }}>
           Select the job role you are preparing for. We will customize
           your interview questions according to your selected role.
         </p>
 
-        <div style={{
-          display: 'grid',
-        gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: '18px',
-          marginTop: '25px'
-        }}>
+        <style>
+          {`
+            .voice-role-grid {
+              display: grid;
+              grid-template-columns: repeat(4, minmax(0, 1fr));
+              gap: 18px;
+              width: 100%;
+            }
+
+            .voice-role-card {
+              background: #ffffff;
+              border: 1px solid #dbeafe;
+              border-radius: 14px;
+              padding: 20px;
+              min-height: 125px;
+              box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+              cursor: pointer;
+              text-align: left;
+              display: flex;
+              flex-direction: column;
+              align-items: flex-start;
+              justify-content: flex-start;
+              gap: 12px;
+              transition: transform 0.2s, box-shadow 0.2s;
+              width: 100%;
+              box-sizing: border-box;
+            }
+
+            .voice-role-card:hover {
+              transform: translateY(-4px);
+              box-shadow: 0 7px 20px rgba(37,99,235,0.15);
+              border-color: #2563eb;
+            }
+
+            .voice-role-title {
+              display: flex;
+              align-items: center;
+              gap: 9px;
+              color: #1e40af;
+              font-size: 16px;
+              font-weight: 700;
+              line-height: 1.4;
+            }
+
+            .voice-role-icon {
+              font-size: 25px;
+              flex-shrink: 0;
+            }
+
+            .voice-role-description {
+              color: #64748b;
+              font-size: 13px;
+              font-weight: 400;
+              line-height: 1.5;
+            }
+
+            @media (max-width: 900px) {
+              .voice-role-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+              }
+            }
+
+            @media (max-width: 550px) {
+              .voice-role-grid {
+                grid-template-columns: 1fr;
+              }
+            }
+          `}
+        </style>
+
+        <div className="voice-role-grid">
           {roles.map((role) => (
             <button
               key={role}
+              className="voice-role-card"
               onClick={() => setSelectedRole(role)}
-              style={{
-                background: '#ffffff',
-                border: '1px solid #dbeafe',
-                borderRadius: '14px',
-                padding: '20px',
-                boxShadow: '0 3px 15px rgba(0,0,0,0.07)',
-                cursor: 'pointer',
-                textAlign: 'left',
-                color: '#1e40af',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                gap: '9px',
-                minHeight: '115px'
-              }}
             >
-              <span style={{
-                fontSize: '18px',
-                fontWeight: '600'
-              }}>
-                <span style={{ fontSize: '25px' }}>
+              <span className="voice-role-title">
+                <span className="voice-role-icon">
                   {roleIcons[role]}
-                </span>{' '}
+                </span>
                 {role}
               </span>
 
-              <span style={{
-                fontSize: '13px',
-                color: '#64748b',
-                fontWeight: '400'
-              }}>
+              <span className="voice-role-description">
                 {roleDescriptions[role]}
               </span>
             </button>
           ))}
+        </div>
+
+        <div style={{
+          marginTop: '25px',
+          padding: '16px',
+          background: '#eff6ff',
+          borderRadius: '12px',
+          color: '#1e40af',
+          lineHeight: '1.6'
+        }}>
+          <strong>💡 InterviewX Tip</strong>
+          <p style={{ margin: '6px 0 0', fontSize: '14px' }}>
+            Choose the career role that matches your interests and
+            practice with role-specific interview questions.
+          </p>
         </div>
       </div>
     )
