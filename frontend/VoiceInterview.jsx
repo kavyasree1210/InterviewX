@@ -123,6 +123,33 @@ const roleDescriptions = {
 
 const levels = ['Basic', 'Medium', 'High']
 
+const levelDetails = {
+  Basic: {
+    icon: '🌱',
+    title: 'Basic Level',
+    subtitle: 'HR & Communication',
+    description:
+      'General HR questions commonly asked in fresher interviews.',
+    button: 'Start Basic Interview →'
+  },
+  Medium: {
+    icon: '🎯',
+    title: 'Medium Level',
+    subtitle: 'Projects & Experience',
+    description:
+      'Questions about projects, internships and practical experiences.',
+    button: 'Start Medium Interview →'
+  },
+  High: {
+    icon: '🚀',
+    title: 'High Level',
+    subtitle: 'Technical Knowledge',
+    description:
+      'Role-specific technical questions to test your knowledge.',
+    button: 'Start High Interview →'
+  }
+}
+
 export default function VoiceInterview({ onBack, onComplete }) {
   const [selectedRole, setSelectedRole] = useState('')
   const [selectedLevel, setSelectedLevel] = useState('')
@@ -404,32 +431,134 @@ export default function VoiceInterview({ onBack, onComplete }) {
   // DIFFICULTY SELECTION SCREEN
   if (!selectedLevel) {
     return (
-      <div style={{ padding: '30px', maxWidth: '700px', margin: 'auto' }}>
-        <button style={buttonStyle} onClick={() => setSelectedRole('')}>
+      <div style={{
+        padding: '30px',
+        maxWidth: '1000px',
+        margin: 'auto'
+      }}>
+        <button
+          style={buttonStyle}
+          onClick={() => setSelectedRole('')}
+        >
           ← Back
         </button>
 
-        <h1>Choose Interview Difficulty</h1>
-        <p>Selected role: <strong>{selectedRole}</strong></p>
+        <p style={{
+          color: '#2563eb',
+          fontSize: '13px',
+          fontWeight: '700',
+          letterSpacing: '2px',
+          marginTop: '30px'
+        }}>
+          SELECT INTERVIEW LEVEL
+        </p>
 
-        {levels.map((level) => (
+        <h1 style={{
+          fontSize: '32px',
+          color: '#172554',
+          marginBottom: '10px'
+        }}>
+          Choose Your Difficulty
+        </h1>
+
+        <p style={{
+          color: '#64748b',
+          marginBottom: '28px'
+        }}>
+          Selected Role: <strong style={{ color: '#1e40af' }}>
+            {selectedRole}
+          </strong>
+        </p>
+
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+          gap: '20px'
+        }}>
+          {levels.map((level) => {
+            const details = levelDetails[level]
+
+            return (
+              <div
+                key={level}
+                style={{
+                  background: '#ffffff',
+                  border: '1px solid #dbeafe',
+                  borderRadius: '14px',
+                  padding: '24px',
+                  boxShadow: '0 3px 15px rgba(0,0,0,0.07)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  minHeight: '260px'
+                }}
+              >
+                <div>
+                  <div style={{
+                    fontSize: '35px',
+                    marginBottom: '14px'
+                  }}>
+                    {details.icon}
+                  </div>
+
+                  <h2 style={{
+                    color: '#172554',
+                    fontSize: '22px',
+                    margin: '0 0 10px'
+                  }}>
+                    {details.title}
+                  </h2>
+
+                  <h4 style={{
+                    color: '#2563eb',
+                    fontSize: '14px',
+                    margin: '0 0 12px'
+                  }}>
+                    {details.subtitle}
+                  </h4>
+
+                  <p style={{
+                    color: '#64748b',
+                    fontSize: '14px',
+                    lineHeight: '1.6',
+                    marginBottom: '22px'
+                  }}>
+                    {details.description}
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setSelectedLevel(level)
+                    startInterview()
+                  }}
+                  style={{
+                    ...buttonStyle,
+                    width: '100%',
+                    fontSize: '14px'
+                  }}
+                >
+                  {details.button}
+                </button>
+              </div>
+            )
+          })}
+        </div>
+
+        <div style={{
+          textAlign: 'center',
+          marginTop: '30px'
+        }}>
           <button
-            key={level}
-            onClick={() => {
-              setSelectedLevel(level)
-              startInterview()
-            }}
             style={{
-              ...cardStyle,
-              width: '100%',
-              cursor: 'pointer',
-              color: '#1e40af',
-              border: '1px solid #dbeafe'
+              ...buttonStyle,
+              background: '#64748b'
             }}
+            onClick={onBack}
           >
-            {level}
+            Exit Interview
           </button>
-        ))}
+        </div>
       </div>
     )
   }
